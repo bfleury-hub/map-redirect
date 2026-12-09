@@ -18,7 +18,7 @@
       .then(data => {
         const imgUrl = data?.results?.[0]?.value?.url;
         if (imgUrl) {
-          window.location.replace(imgUrl); // Opens the .jpg directly!
+          window.location.replace(imgUrl); // Opens the .jpg
         } else {
           document.getElementById("status").textContent = JSON.stringify(data);
         }
