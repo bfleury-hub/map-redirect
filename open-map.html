@@ -1,84 +1,15 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <meta charset="utf-8">
-  <title>QC Inspection Map Export</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
-    .sheet {
-      max-width: 1000px; margin: auto; background: #fff;
-      border: 2px solid #222; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .header h2 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .map-frame { width: 100%; border: 2px solid #222; display: block; box-sizing: border-box; }
-    .footer-block {
-      display: grid; grid-template-columns: 1fr 2fr 2fr;
-      border: 2px solid #222; border-top: none; background: #f9f9f9; font-size: 13px;
-    }
-    .footer-cell {
-      padding: 8px 10px; border-right: 1px solid #222;
-    }
-    .footer-cell:last-child { border-right: none; }
-    .footer-cell strong {
-      display: block; color: #555; font-size: 10px;
-      text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px;
-    }
-    .actions { text-align: right; margin-bottom: 10px; }
-    @media print {
-      body { background: #fff; margin: 0; }
-      .actions { display: none; }
-      .sheet { box-shadow: none; border: 2px solid #000; max-width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <div class="actions">
-    <button onclick="window.print()">Print / Save as PDF</button>
-  </div>
-
-  <div class="sheet" id="report" style="display:none;">
-    <div class="header">
-      <h2>QC Inspection Location Map</h2>
-      <span id="exportDate"></span>
-    </div>
-
-    <img id="mapImg" class="map-frame" alt="Inspection Map" />
-
-    <!-- Relocated Bid Item, Pay Item, and Stationing Title Block -->
-    <div class="footer-block">
-      <div class="footer-cell">
-        <strong>Bid Item</strong>
-        <span id="bid"></span>
-      </div>
-      <div class="footer-cell">
-        <strong>Pay Item</strong>
-        <span id="pay"></span>
-      </div>
-      <div class="footer-cell">
-        <strong>Stationing</strong>
-        <span id="sta"></span>
-      </div>
-    </div>
-  </div>
-
-  <p id="status" style="text-align:center;">Generating normalized map...</p>
-
+<head><meta charset="utf-8"><title>Generating Map...</title></head>
+<body style="font-family:sans-serif;text-align:center;padding-top:20%;">
+  <p id="status">Generating map image...</p>
   <script>
     const params = new URLSearchParams(window.location.search);
-    document.getElementById("bid").textContent = params.get("bid") || "N/A";
-    document.getElementById("pay").textContent = params.get("pay") || "N/A";
-    document.getElementById("sta").textContent = params.get("sta") || "N/A";
-    document.getElementById("exportDate").textContent = "Date: " + new Date().toLocaleDateString();
-
     const printUrl = "https://utility.arcgisonline.com/arcgis/rest/services/Utilities/PrintingTools/GPServer/Export%20Web%20Map%20Task/execute";
     const body = new URLSearchParams({
       f: "json",
       Format: "JPG",
-      Layout_Template: "MAP_ONLY",
+      Layout_Template: "Letter ANSI A Landscape",
       Web_Map_as_JSON: params.get("json")
     });
 
@@ -87,9 +18,7 @@
       .then(data => {
         const imgUrl = data?.results?.[0]?.value?.url;
         if (imgUrl) {
-          document.getElementById("mapImg").src = imgUrl;
-          document.getElementById("status").style.display = "none";
-          document.getElementById("report").style.display = "block";
+          window.location.replace(imgUrl); // Opens the .jpg directly!
         } else {
           document.getElementById("status").textContent = JSON.stringify(data);
         }
