@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Generating Map...</title></head>
+<body style="font-family:sans-serif;text-align:center;padding-top:20%;">
+  <p id="status">Generating map image...</p>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const printUrl = "https://utility.arcgisonline.com/arcgis/rest/services/Utilities/PrintingTools/GPServer/Export%20Web%20Map%20Task/execute";
+    const body = new URLSearchParams({
+      f: "json",
+      Format: "JPG",
+      Layout_Template: "Letter ANSI A Landscape",
+      Web_Map_as_JSON: params.get("json")
+    });
+
+    fetch(printUrl, { method: "POST", body })
+      .then(r => r.json())
+      .then(data => {
+        const imgUrl = data?.results?.[0]?.value?.url;
+        if (imgUrl) {
+          window.location.replace(imgUrl); // Opens the .jpg directly!
+        } else {
+          document.getElementById("status").textContent = JSON.stringify(data);
+        }
+      })
+      .catch(err => {
+        document.getElementById("status").textContent = "Error: " + err;
+      });
+  </script>
+</body>
+</html>
